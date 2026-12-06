@@ -1,9 +1,11 @@
 package com.gabrielcastro.agendadortarefas.business;
 
 import com.gabrielcastro.agendadortarefas.business.dto.TarefasDTO;
+import com.gabrielcastro.agendadortarefas.business.mapper.TarefaUpdateConverter;
 import com.gabrielcastro.agendadortarefas.business.mapper.TarefasConverter;
 import com.gabrielcastro.agendadortarefas.infrastructure.entity.TarefasEntity;
 import com.gabrielcastro.agendadortarefas.infrastructure.enums.StatusNotificacao;
+import com.gabrielcastro.agendadortarefas.infrastructure.exceptions.ResourceNotFoundException;
 import com.gabrielcastro.agendadortarefas.infrastructure.repository.TarefasRepository;
 import com.gabrielcastro.agendadortarefas.infrastructure.security.JwtUtil;
 import lombok.RequiredArgsConstructor;
@@ -17,9 +19,9 @@ import java.util.List;
 public class TarefasService {
 
   private final TarefasRepository tarefasRepository;
-  private final TarefasConverter tarefaConverter;
+  private final TarefasConverter tarefasConverter;
   private final JwtUtil jwtUtil;
-
+  private final TarefaUpdateConverter tarefaUpdateConverter;
 
   public TarefasDTO gravarTarefa(String token, TarefasDTO dto) {
     String email = jwtUtil.extrairEmailToken(token.substring(7));
@@ -28,13 +30,13 @@ public class TarefasService {
     dto.setStatusNotificacao(StatusNotificacao.PENDENTE);
     dto.setEmailUsuario(email);
 
-    TarefasEntity entity = tarefaConverter.paraTarefaEntity(dto);
-    return tarefaConverter.paraTarefaDTO(tarefasRepository.save(entity));
+    TarefasEntity entity = tarefasConverter.paraTarefaEntity(dto);
+    return tarefasConverter.paraTarefaDTO(tarefasRepository.save(entity));
   }
 
 
   public List<TarefasDTO> buscaTarefasAgendadasPorPeriodo(LocalDateTime dataInicial, LocalDateTime dataFinal) {
-    return tarefaConverter.paraListaTarefasDTO(
+    return tarefasConverter.paraListaTarefasDTO(
         tarefasRepository.findByDataEventoBetween(dataInicial, dataFinal));
   }
 
@@ -43,6 +45,34 @@ public class TarefasService {
     String email = jwtUtil.extrairEmailToken(token.substring(7));
     List<TarefasEntity> listaTarefas = tarefasRepository.findByEmailUsuario(email);
 
-    return tarefaConverter.paraListaTarefasDTO(listaTarefas);
+    return tarefasConverter.paraListaTarefasDTO(listaTarefas);
+  }
+
+  public void deletaTarefaPorId(String id) {
+    tarefasRepository.deleteById(id);
+  }
+
+
+  public TarefasDTO alteraStatus(StatusNotificacao status, String id) {
+    try {
+      TarefasEntity entity = tarefasRepository.findById(id)
+          .orElseThrow(() -> new ResourceNotFoundException("Tarefa não encontrada " + id));
+
+      entity.setStatusNotificacao(status);
+      return tarefasConverter.paraTarefaDTO(tarefasRepository.save(entity));
+    } catch (ResourceNotFoundException e) {
+      throw new ResourceNotFoundException("Erro ao alterar status da tarefa " + e.getCause());
+    }
+  }
+
+  public TarefasDTO updateTarefas(TarefasDTO dto, String id) {
+    try {
+      TarefasEntity entity = tarefasRepository.findById(id)
+          .orElseThrow(() -> new ResourceNotFoundException("Tarefa não encontrada " + id));
+      tarefaUpdateConverter.updateTarefas(dto, entity);
+      return tarefasConverter.paraTarefaDTO(tarefasRepository.save(entity));
+    } catch (ResourceNotFoundException e) {
+      throw new ResourceNotFoundException("Erro ao alterar status da tarefa " + e.getCause());
+    }
   }
 }
