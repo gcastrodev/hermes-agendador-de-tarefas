@@ -1,0 +1,5 @@
+package com.gabrielcastro.agendadortarefas.infrastructure.enums;
+
+public enum StatusNotificacao {
+  PENDENTE, NOTIFICADO, CANCELADO
+}

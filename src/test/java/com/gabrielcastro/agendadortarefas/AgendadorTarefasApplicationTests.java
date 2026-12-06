@@ -1,13 +1,11 @@
 package com.gabrielcastro.agendadortarefas;
 
 import org.junit.jupiter.api.Test;
-import org.springframework.boot.test.context.SpringBootTest;
 
-@SpringBootTest
-class AgendadorTarefasApplicationTests {
+class AgendadorTarefasApplicationTests extends AbstractIntegrationTest {
 
-	@Test
-	void contextLoads() {
-	}
+  @Test
+  void contextLoads() {
+  }
 
 }
