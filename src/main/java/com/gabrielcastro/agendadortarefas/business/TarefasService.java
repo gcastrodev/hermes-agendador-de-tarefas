@@ -37,7 +37,7 @@ public class TarefasService {
 
   public List<TarefasDTO> buscaTarefasAgendadasPorPeriodo(LocalDateTime dataInicial, LocalDateTime dataFinal) {
     return tarefasConverter.paraListaTarefasDTO(
-        tarefasRepository.findByDataEventoBetween(dataInicial, dataFinal));
+        tarefasRepository.findByDataEventoBetweenAndStatusNotificacao(dataInicial, dataFinal, StatusNotificacao.PENDENTE));
   }
 
   public List<TarefasDTO> buscarTarefasPorEmail(String token) {
