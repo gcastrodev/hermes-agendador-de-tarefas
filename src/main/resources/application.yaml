@@ -2,7 +2,7 @@ spring:
   application:
     name: agendador-tarefas
 
-    mongodb:
+  mongodb:
       uri: mongodb://localhost:27017/db_agendador
 
 
